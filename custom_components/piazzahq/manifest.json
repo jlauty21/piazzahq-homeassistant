@@ -4,8 +4,8 @@
   "codeowners": ["@jlauty21"],
   "config_flow": true,
   "documentation": "https://github.com/jlauty21/piazzahq-homeassistant",
-  "issue_tracker": "https://github.com/jlauty21/piazzahq-homeassistant/issues",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/jlauty21/piazzahq-homeassistant/issues",
   "requirements": [],
   "version": "1.1.0"
 }
