@@ -33,3 +33,30 @@ clear_notification:
       example: "garage-door"
       selector:
         text:
+
+show:
+  fields:
+    camera:
+      example: "Front Door"
+      selector:
+        text:
+    photo:
+      example: "The Dog"
+      selector:
+        text:
+    seconds:
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 600
+          unit_of_measurement: seconds
+          mode: box
+    title:
+      example: "Doorbell"
+      selector:
+        text:
+    screen:
+      example: "Kitchen"
+      selector:
+        text:

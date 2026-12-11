@@ -106,6 +106,32 @@
           "description": "The tag the message was shown with."
         }
       }
+    },
+    "show": {
+      "name": "Show a camera or photo",
+      "description": "Pops a camera or a photo up on the wall displays for a while, over whatever is showing. Give a camera or a photo, not both.",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "The name of a camera set up in Piazza HQ (or its number)."
+        },
+        "photo": {
+          "name": "Photo",
+          "description": "The caption or number of a photo in the Piazza HQ photo library."
+        },
+        "seconds": {
+          "name": "Seconds",
+          "description": "How long to keep it up, from 5 to 600. The default is 30. A tap on the wall closes it sooner."
+        },
+        "title": {
+          "name": "Title",
+          "description": "A caption to show with a photo."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Only this screen, by name. Leave it empty for every screen on the Piazza HQ."
+        }
+      }
     }
   }
 }

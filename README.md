@@ -34,8 +34,9 @@ device** — you'd get duplicate entities for the same screens and displays.
 - A **calendar** entity with the same events the wall shows, so Home
   Assistant's calendar view, calendar triggers and `calendar.get_events`
   all work.
-- Two actions: **piazzahq.notify** shows a message on the wall displays and
-  **piazzahq.clear_notification** takes it down.
+- Three actions: **piazzahq.notify** shows a message on the wall displays,
+  **piazzahq.clear_notification** takes it down, and **piazzahq.show** pops a
+  camera or a photo up on the wall for a while.
 
 The power switch and the layout select are command-only. Piazza HQ can't reliably report whether a TV is
 actually on (most remotes have no "are you on" signal to ask), and there's
@@ -61,6 +62,23 @@ data:
 message appears in the same banner as Home Assistant alerts; Settings →
 Notification delivery in Piazza HQ can turn "Home automation messages" off per
 destination.
+
+### Popping a camera up when the doorbell rings
+
+```yaml
+action: piazzahq.show
+data:
+  camera: Front Door   # a camera set up in Piazza HQ, by name
+  seconds: 30          # 5 to 600 (default 30); a tap on the wall closes it sooner
+  # photo: The Dog     # or a photo from the Piazza HQ library, instead of a camera
+  # title: Doorbell    # a caption for a photo
+  # screen: Kitchen    # only this screen; leave it out for every screen on the Piazza HQ
+```
+
+Put it in an automation triggered by the doorbell, a motion sensor or anything
+else. Piazza HQ can also do this on its own, without an automation: Settings →
+Alerts lets a rule pop a camera up or switch the screen to another display
+while a Home Assistant condition holds.
 
 New screens, displays, or saved layouts added in Piazza HQ after setup
 appear automatically within a minute or so — no need to reload the

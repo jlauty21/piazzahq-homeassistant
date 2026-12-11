@@ -110,6 +110,28 @@ class PiazzaHQApiClient:
             body["seconds"] = seconds
         await self._request("POST", "/api/automation/notify", json=body)
 
+    async def async_show(
+        self,
+        camera: str | None = None,
+        photo: str | None = None,
+        seconds: int | None = None,
+        title: str | None = None,
+        screen: str | None = None,
+    ) -> None:
+        """Pop a camera or a photo up on the wall for a while."""
+        body: dict[str, Any] = {}
+        if camera:
+            body["camera"] = camera
+        if photo:
+            body["photo"] = photo
+        if seconds is not None:
+            body["seconds"] = seconds
+        if title:
+            body["title"] = title
+        if screen:
+            body["screen"] = screen
+        await self._request("POST", "/api/automation/show", json=body)
+
     async def async_notify_clear(self, tag: str) -> None:
         """Take a tagged wall message down."""
         await self._request("POST", "/api/automation/notify/clear", json={"tag": tag})

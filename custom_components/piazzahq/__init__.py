@@ -45,6 +45,7 @@ PLATFORMS: list[Platform] = [
 
 SERVICE_NOTIFY = "notify"
 SERVICE_CLEAR_NOTIFICATION = "clear_notification"
+SERVICE_SHOW = "show"
 
 NOTIFY_SCHEMA = vol.Schema(
     {
@@ -56,6 +57,18 @@ NOTIFY_SCHEMA = vol.Schema(
     }
 )
 CLEAR_SCHEMA = vol.Schema({vol.Required("tag"): cv.string})
+SHOW_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            vol.Exclusive("camera", "what"): cv.string,
+            vol.Exclusive("photo", "what"): cv.string,
+            vol.Optional("seconds"): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional("title"): cv.string,
+            vol.Optional("screen"): cv.string,
+        }
+    ),
+    cv.has_at_least_one_key("camera", "photo"),
+)
 
 
 @dataclass
@@ -137,6 +150,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data[DOMAIN].pop(entry.entry_id)
         if not hass.data[DOMAIN]:
             hass.services.async_remove(DOMAIN, SERVICE_NOTIFY)
+            hass.services.async_remove(DOMAIN, SERVICE_SHOW)
             hass.services.async_remove(DOMAIN, SERVICE_CLEAR_NOTIFICATION)
     return unload_ok
 
@@ -177,5 +191,23 @@ def _register_services(hass: HomeAssistant) -> None:
         if errors:
             raise HomeAssistantError("; ".join(errors))
 
+    async def _show(call: ServiceCall) -> None:
+        data = call.data
+        errors: list[str] = []
+        for coordinator in _coordinators(call.hass):
+            try:
+                await coordinator.client.async_show(
+                    camera=data.get("camera"),
+                    photo=data.get("photo"),
+                    seconds=data.get("seconds"),
+                    title=data.get("title"),
+                    screen=data.get("screen"),
+                )
+            except PiazzaHQError as err:
+                errors.append(str(err))
+        if errors:
+            raise HomeAssistantError("; ".join(errors))
+
     hass.services.async_register(DOMAIN, SERVICE_NOTIFY, _notify, schema=NOTIFY_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_SHOW, _show, schema=SHOW_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CLEAR_NOTIFICATION, _clear, schema=CLEAR_SCHEMA)

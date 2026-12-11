@@ -56,6 +56,7 @@ def mock_piazza(aioclient_mock, status=STATUS, agenda=AGENDA):
         aioclient_mock.get(f"{BASE}/api/automation/agenda", json=agenda, headers=JSON)
     aioclient_mock.post(f"{BASE}/api/automation/notify", json={"ok": True}, headers=JSON)
     aioclient_mock.post(f"{BASE}/api/automation/notify/clear", json={"ok": True}, headers=JSON)
+    aioclient_mock.post(f"{BASE}/api/automation/show", json={"ok": True, "delivered": 1}, headers=JSON)
     aioclient_mock.post(f"{BASE}/api/screens/scr1/reload-display", json={"ok": True}, headers=JSON)
 
 
@@ -147,6 +148,25 @@ async def test_notify_and_clear_services_send_what_was_asked(hass: HomeAssistant
 
     await hass.services.async_call(DOMAIN, "clear_notification", {"tag": "dinner"}, blocking=True)
     assert posts(aioclient_mock, "/api/automation/notify/clear")[0][2] == {"tag": "dinner"}
+
+
+async def test_show_service_pops_a_camera_or_photo_up_and_wants_one_of_them(hass: HomeAssistant, aioclient_mock) -> None:
+    mock_piazza(aioclient_mock)
+    await setup(hass)
+
+    await hass.services.async_call(DOMAIN, "show", {"camera": "Front Door", "seconds": 20, "screen": "Kitchen"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "show", {"photo": "The Dog", "title": "Good boy"}, blocking=True)
+    sent = posts(aioclient_mock, "/api/automation/show")
+    assert sent[0][2] == {"camera": "Front Door", "seconds": 20, "screen": "Kitchen"}
+    assert sent[1][2] == {"photo": "The Dog", "title": "Good boy"}
+
+    with pytest.raises(Exception):                                  # neither: refused before anything is sent
+        await hass.services.async_call(DOMAIN, "show", {"seconds": 20}, blocking=True)
+    with pytest.raises(Exception):                                  # both: refused too
+        await hass.services.async_call(DOMAIN, "show", {"camera": "a", "photo": "b"}, blocking=True)
+    with pytest.raises(Exception):                                  # outside what Piazza HQ allows
+        await hass.services.async_call(DOMAIN, "show", {"camera": "a", "seconds": 2}, blocking=True)
+    assert len(posts(aioclient_mock, "/api/automation/show")) == 2
 
 
 async def test_the_bearer_token_goes_with_every_request(hass: HomeAssistant, aioclient_mock) -> None:
