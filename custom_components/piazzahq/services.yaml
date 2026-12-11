@@ -1,0 +1,35 @@
+notify:
+  fields:
+    message:
+      required: true
+      example: "Dinner is ready"
+      selector:
+        text:
+    title:
+      example: "Garage"
+      selector:
+        text:
+    tag:
+      example: "garage-door"
+      selector:
+        text:
+    seconds:
+      example: 120
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: seconds
+          mode: box
+    phone:
+      default: false
+      selector:
+        boolean:
+
+clear_notification:
+  fields:
+    tag:
+      required: true
+      example: "garage-door"
+      selector:
+        text:

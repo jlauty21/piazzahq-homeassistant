@@ -30,6 +30,82 @@
       "display_layout": {
         "name": "Layout"
       }
+    },
+    "binary_sensor": {
+      "screen_online": {
+        "name": "Online"
+      }
+    },
+    "button": {
+      "reload_display": {
+        "name": "Reload display"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Calendar"
+      }
+    },
+    "sensor": {
+      "version": {
+        "name": "Version"
+      },
+      "next_event": {
+        "name": "Next event"
+      },
+      "next_event_start": {
+        "name": "Next event starts"
+      },
+      "events_today": {
+        "name": "Events today"
+      },
+      "reminders_today": {
+        "name": "Reminders today"
+      },
+      "screen_version": {
+        "name": "Version"
+      },
+      "screen_display": {
+        "name": "Display"
+      }
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Show a message",
+      "description": "Shows a message on the wall displays (and, if asked, on phones with Piazza HQ alerts).",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "What to show."
+        },
+        "title": {
+          "name": "Title",
+          "description": "A short heading shown before the message, for example \"Garage\"."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "A name for this message. Sending the same tag again replaces it, and Clear a message can take it down."
+        },
+        "seconds": {
+          "name": "Seconds",
+          "description": "How long to show it. 0 keeps it until someone dismisses it; the default is 120."
+        },
+        "phone": {
+          "name": "Also send to phones",
+          "description": "Also send it to phones that have Piazza HQ alerts on."
+        }
+      }
+    },
+    "clear_notification": {
+      "name": "Clear a message",
+      "description": "Takes a message with this tag off the wall.",
+      "fields": {
+        "tag": {
+          "name": "Tag",
+          "description": "The tag the message was shown with."
+        }
+      }
     }
   }
 }

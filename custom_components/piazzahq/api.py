@@ -1,12 +1,11 @@
 """Thin async client for Piazza HQ's automation-token REST surface.
 
-Wraps exactly the endpoints already documented for the REST/rest_command
-door (POST .../tv/:action, POST saved-layouts/:id/apply) plus the read-only
-discovery endpoints added alongside this integration (GET .../screens,
-.../displays, .../saved-layouts) — see piazzahq/server.js's
-AUTOMATION_CONTROL_ROUTES. No logic lives here beyond HTTP plumbing; every
-action this integration exposes already exists and is already used by the
-REST and MQTT doors.
+Wraps the endpoints already documented for the REST/rest_command door
+(POST .../tv/:action, POST saved-layouts/:id/apply), the read-only discovery
+endpoints (GET .../screens, .../displays, .../saved-layouts), and the ones
+added for status, agenda, events, wall messages and a display reload — see
+piazzahq/server.js's AUTOMATION_CONTROL_ROUTES and src/automation-api.js.
+No logic lives here beyond HTTP plumbing.
 """
 from __future__ import annotations
 
@@ -80,6 +79,44 @@ class PiazzaHQApiClient:
         await self._request(
             "POST", f"/api/saved-layouts/{layout_id}/apply", json={"mode": "current", "display": display_slug}
         )
+
+    async def async_get_status(self) -> dict[str, Any]:
+        """The device and its screens -- {host, screens: [...], displays: [...]}."""
+        return await self._request("GET", "/api/automation/status")
+
+    async def async_get_agenda(self) -> dict[str, Any]:
+        """Event on now, next event, today's events, reminders scheduled today."""
+        return await self._request("GET", "/api/automation/agenda")
+
+    async def async_get_events(self, start: str, end: str) -> list[dict[str, Any]]:
+        """Events between two YYYY-MM-DD dates (inclusive), as the wall shows them."""
+        return await self._request("GET", f"/api/automation/events?from={start}&to={end}")
+
+    async def async_notify(
+        self,
+        message: str,
+        title: str | None = None,
+        tag: str | None = None,
+        seconds: int | None = None,
+        phone: bool = False,
+    ) -> None:
+        """Put a message on the wall (and on phones when phone=True)."""
+        body: dict[str, Any] = {"message": message, "phone": phone}
+        if title:
+            body["title"] = title
+        if tag:
+            body["tag"] = tag
+        if seconds is not None:
+            body["seconds"] = seconds
+        await self._request("POST", "/api/automation/notify", json=body)
+
+    async def async_notify_clear(self, tag: str) -> None:
+        """Take a tagged wall message down."""
+        await self._request("POST", "/api/automation/notify/clear", json={"tag": tag})
+
+    async def async_reload_display(self, device_id: str) -> None:
+        """Reload a screen's display page."""
+        await self._request("POST", f"/api/screens/{device_id}/reload-display", json={})
 
     async def async_validate(self) -> None:
         """Cheapest real call that proves both connectivity and a valid token.
